@@ -1,0 +1,6 @@
+flask
+apscheduler
+lxml
+requests
+python-dotenv
+flask-cors
