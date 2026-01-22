@@ -52,7 +52,32 @@ def punchout_setup():
 
 @app.route('/api/products', methods=['GET'])
 def list_products():
-    """Retorna a lista de produtos do cache."""
+    """Retorna a lista de produtos. Tenta Supabase primeiro, fallback para cache."""
+    try:
+        # Tenta buscar do Supabase (apenas ativos)
+        response = supabase.table("produtos_macedo").select("*").eq("active", True).execute()
+        if response.data:
+            # Transformar campos para manter compatibilidade com o front antigo se necessário
+            # O front espera: id, name, description, price, stock, unspsc, unit_of_measure
+            # O CSV mapeia para: item_id, title, summary, price, etc.
+            formatted_products = []
+            for p in response.data:
+                formatted_products.append({
+                    "id": p.get("item_id"),
+                    "name": p.get("title"),
+                    "description": p.get("summary"),
+                    "price": p.get("price"),
+                    "stock": 999, # Supabase não tem estoque no CSV do usuário, mockamos alto
+                    "unspsc": p.get("unspsc"),
+                    "unit_of_measure": p.get("uom"),
+                    "ncm": p.get("ncm"),
+                    "manufacturer": p.get("manufacturer_name"),
+                    "image_url": p.get("image_url")
+                })
+            return jsonify(formatted_products)
+    except Exception as e:
+        print(f"Erro ao buscar do Supabase, usando cache: {e}")
+    
     products = get_cached_products()
     return jsonify(products)
 

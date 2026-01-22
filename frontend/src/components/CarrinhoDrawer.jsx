@@ -2,22 +2,30 @@ import React from 'react';
 import { X, Send, Trash2, ShoppingBag } from 'lucide-react';
 import axios from 'axios';
 
-const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId }) => {
+const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId, mode }) => {
     const total = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
 
     const handleCheckout = async () => {
+        if (mode === 'public') {
+            // Fluxo para Cliente Final (Varejo/Publico)
+            const message = `Olá Macedo! Gostaria de solicitar um orçamento para:\n\n` +
+                cartItems.map(i => `- ${i.name} (${i.quantity} ${i.unit_of_measure})`).join('\n') +
+                `\n\nTotal estimado: R$ ${total.toFixed(2)}`;
+
+            const whatsappUrl = `https://wa.me/5511999999999?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+            return;
+        }
+
         try {
             const response = await axios.post('http://localhost:5000/api/punchout/checkout', {
                 session_id: sessionId,
                 items: cartItems
             });
 
-            // O backend retorna um HTML com auto-submit.
-            // Vamos escrever isso no documento para forçar o envio.
             document.open();
             document.write(response.data);
             document.close();
-
         } catch (error) {
             console.error("Erro no checkout:", error);
             alert("Erro ao transferir dados para o Coupa.");
@@ -40,8 +48,12 @@ const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId })
                         <div className="flex items-center gap-3">
                             <ShoppingBag className="w-6 h-6 text-macedo-orange" />
                             <div>
-                                <h2 className="text-xl font-bold uppercase tracking-tight">Requisição B2B</h2>
-                                <p className="text-[10px] text-white/60 font-medium">Session ID: {sessionId?.substring(0, 8)}...</p>
+                                <h2 className="text-xl font-bold uppercase tracking-tight">
+                                    {mode === 'punchout' ? 'Requisição B2B' : 'Meu Carrinho'}
+                                </h2>
+                                <p className="text-[10px] text-white/60 font-medium text-left">
+                                    {mode === 'punchout' ? `Session ID: ${sessionId?.substring(0, 8)}...` : 'Catálogo Público'}
+                                </p>
                             </div>
                         </div>
                         <button
@@ -82,7 +94,7 @@ const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId })
                                                 </button>
                                             </div>
                                             <div className="flex justify-between items-end">
-                                                <div className="text-xs text-gray-500 font-medium">
+                                                <div className="text-xs text-gray-500 font-medium text-left">
                                                     SKU: {item.id} <br />
                                                     {item.quantity} x R$ {item.price.toFixed(2)}
                                                 </div>
@@ -107,14 +119,16 @@ const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId })
                         <button
                             onClick={handleCheckout}
                             disabled={cartItems.length === 0}
-                            className="w-full bg-macedo-orange hover:bg-orange-600 disabled:bg-gray-200 text-white font-black py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg shadow-orange-500/20 uppercase tracking-wide group"
+                            className={`w-full ${mode === 'punchout' ? 'bg-macedo-orange hover:bg-orange-600' : 'bg-macedo-blue hover:bg-black'} disabled:bg-gray-200 text-white font-black py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg uppercase tracking-wide group`}
                         >
                             <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                            <span>Finalizar e Transferir para o Coupa</span>
+                            <span>
+                                {mode === 'punchout' ? 'Finalizar e Transferir para o Coupa' : 'Solicitar Orçamento via WhatsApp'}
+                            </span>
                         </button>
 
-                        <p className="mt-4 text-[10px] text-gray-400 text-center uppercase font-bold tracking-widest">
-                            Sincronização Segura via PunchOut L1
+                        <p className="mt-4 text-[10px] text-gray-400 text-center uppercase font-bold tracking-widest leading-loose">
+                            {mode === 'punchout' ? 'Sincronização Segura via PunchOut L1' : 'Atendimento Especializado Macedo Industrial'}
                         </p>
                     </div>
                 </div>

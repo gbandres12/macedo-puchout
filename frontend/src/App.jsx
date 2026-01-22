@@ -39,11 +39,8 @@ const Loja = () => {
         setCartItems(prev => prev.filter(p => p.id !== id));
     };
 
-    const isAuthorized = sessionId || searchParams.get('session_id');
-
-    if (!isAuthorized) {
-        return <Navigate to="/error" />;
-    }
+    // Determinar o modo de operação
+    const mode = sessionId ? 'punchout' : 'public';
 
     return (
         <div className="min-h-screen flex flex-col font-sans">
@@ -52,10 +49,11 @@ const Loja = () => {
                 onOpenCart={() => setIsCartOpen(true)}
                 searchTerm={searchTerm}
                 onSearchChange={setSearchTerm}
+                mode={mode}
             />
 
             <main className="flex-grow bg-macedo-gray">
-                <Catalogo onAddToCart={addToCart} searchTerm={searchTerm} />
+                <Catalogo onAddToCart={addToCart} searchTerm={searchTerm} mode={mode} />
             </main>
 
             <CarrinhoDrawer
@@ -64,6 +62,7 @@ const Loja = () => {
                 cartItems={cartItems}
                 onRemoveItem={removeFromCart}
                 sessionId={sessionId}
+                mode={mode}
             />
         </div>
     );
@@ -76,7 +75,6 @@ function App() {
                 <Route path="/loja" element={<Loja />} />
                 <Route path="/admin" element={<Admin />} />
                 <Route path="/error" element={<Error />} />
-                {/* Redirecionar raiz para erro se não tiver param, ou loja se tiver */}
                 <Route path="/" element={<Navigate to="/loja" replace />} />
             </Routes>
         </Router>

@@ -155,7 +155,9 @@ const ProductCard = ({ product, quantity, onQuantityChange, onAdd, onOpenDetail 
 
                 <div className="flex items-center justify-between mb-4">
                     <div className="text-left">
-                        <span className="text-[10px] text-macedo-emerald font-bold uppercase tracking-wide">Preço B2B</span>
+                        <span className="text-[10px] text-macedo-emerald font-bold uppercase tracking-wide">
+                            {mode === 'punchout' ? 'Preço B2B' : 'Preço de Lista'}
+                        </span>
                         <div className="text-xl font-black text-macedo-blue">
                             R$ {product.price.toFixed(2)}
                         </div>
@@ -173,7 +175,7 @@ const ProductCard = ({ product, quantity, onQuantityChange, onAdd, onOpenDetail 
                     />
                     <button
                         onClick={() => onAdd(product)}
-                        className="flex-1 bg-macedo-orange hover:bg-orange-600 text-white font-bold py-2 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md"
+                        className={`flex-1 ${mode === 'punchout' ? 'bg-macedo-orange hover:bg-orange-600' : 'bg-macedo-blue hover:bg-black'} text-white font-bold py-2 rounded-lg flex items-center justify-center gap-2 transition-all active:scale-95 shadow-md`}
                     >
                         <Plus className="w-4 h-4" />
                         <span className="text-sm font-black uppercase tracking-wider">Adicionar</span>
@@ -184,7 +186,7 @@ const ProductCard = ({ product, quantity, onQuantityChange, onAdd, onOpenDetail 
     );
 };
 
-const Catalogo = ({ onAddToCart, searchTerm }) => {
+const Catalogo = ({ onAddToCart, searchTerm, mode }) => {
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [quantities, setQuantities] = useState({});
@@ -242,7 +244,7 @@ const Catalogo = ({ onAddToCart, searchTerm }) => {
                     <div className="flex items-center gap-2">
                         <Package className="w-5 h-5 text-macedo-blue" />
                         <h2 className="text-lg font-bold text-macedo-blue">
-                            Catálogo Principal
+                            {mode === 'punchout' ? 'Catálogo Industrial B2B' : 'Catálogo de Produtos'}
                             <span className="ml-2 text-sm font-normal text-gray-400">({filteredProducts.length} itens encontrados)</span>
                         </h2>
                     </div>

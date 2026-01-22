@@ -1,7 +1,7 @@
 import React from 'react';
 import { ShoppingCart, Search, Menu, User } from 'lucide-react';
 
-const Header = ({ cartCount, onOpenCart, searchTerm, onSearchChange }) => {
+const Header = ({ cartCount, onOpenCart, searchTerm, onSearchChange, mode }) => {
     return (
         <header className="bg-macedo-blue text-white shadow-premium sticky top-0 z-50">
             <div className="container mx-auto px-4 py-3">
@@ -17,6 +17,12 @@ const Header = ({ cartCount, onOpenCart, searchTerm, onSearchChange }) => {
                                 alt="Macedo Parafusos"
                                 className="h-10 md:h-12 w-auto object-contain brightness-110"
                             />
+                            {mode === 'punchout' && (
+                                <span className="hidden lg:flex items-center gap-1.5 bg-macedo-orange/20 text-macedo-orange text-[10px] font-black px-2.5 py-1 rounded-full border border-macedo-orange/30 uppercase tracking-[0.05em] animate-in fade-in slide-in-from-left-2 duration-700">
+                                    <span className="w-1.5 h-1.5 bg-macedo-orange rounded-full animate-pulse" />
+                                    Portal Corporativo
+                                </span>
+                            )}
                         </div>
                         <div className="md:hidden flex items-center gap-2">
                             <button
