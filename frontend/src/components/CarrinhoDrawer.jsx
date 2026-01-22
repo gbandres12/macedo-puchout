@@ -1,6 +1,6 @@
 import React from 'react';
 import { X, Send, Trash2, ShoppingBag } from 'lucide-react';
-import axios from 'axios';
+import api from '../api';
 
 const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId, mode }) => {
     const total = cartItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
@@ -18,7 +18,7 @@ const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId, m
         }
 
         try {
-            const response = await axios.post('http://localhost:5000/api/punchout/checkout', {
+            const response = await api.post('/api/punchout/checkout', {
                 session_id: sessionId,
                 items: cartItems
             });

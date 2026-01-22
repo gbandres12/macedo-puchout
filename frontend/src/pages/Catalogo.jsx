@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { Plus, RefreshCw, ShoppingCart, Info, CheckCircle, Package, X } from 'lucide-react';
+import api from '../api';
 
 const ProductDetailModal = ({ product, isOpen, onClose, onAdd, quantity, onQuantityChange }) => {
     if (!product || !isOpen) return null;
@@ -195,7 +195,7 @@ const Catalogo = ({ onAddToCart, searchTerm, mode }) => {
     const fetchProducts = async () => {
         setLoading(true);
         try {
-            const response = await axios.get('http://localhost:5000/api/products');
+            const response = await api.get('/api/products');
             setProducts(response.data);
         } catch (error) {
             console.error("Erro ao buscar produtos:", error);
