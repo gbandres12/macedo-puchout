@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Send } from 'lucide-react';
+import { X, Send, Trash2, ShoppingBag } from 'lucide-react';
 import axios from 'axios';
 
 const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId }) => {
@@ -20,68 +20,102 @@ const CarrinhoDrawer = ({ isOpen, onClose, cartItems, onRemoveItem, sessionId })
 
         } catch (error) {
             console.error("Erro no checkout:", error);
-            alert("Erro ao enviar pedido para o Coupa.");
+            alert("Erro ao transferir dados para o Coupa.");
         }
     };
 
     return (
-        <div className={`fixed inset-0 z-50 ${isOpen ? '' : 'pointer-events-none'}`}>
+        <div className={`fixed inset-0 z-[100] ${isOpen ? 'visible' : 'invisible'}`}>
             {/* Backdrop */}
             <div
-                className={`absolute inset-0 bg-black transition-opacity duration-300 ${isOpen ? 'opacity-50' : 'opacity-0'}`}
+                className={`absolute inset-0 bg-macedo-blue/40 backdrop-blur-sm transition-opacity duration-500 ${isOpen ? 'opacity-100' : 'opacity-0'}`}
                 onClick={onClose}
             />
 
             {/* Drawer */}
-            <div className={`absolute top-0 right-0 h-full w-full max-w-md bg-white shadow-xl transform transition-transform duration-300 ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+            <div className={`absolute top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl transform transition-transform duration-500 ease-out ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                 <div className="flex flex-col h-full">
-                    <div className="p-4 border-b flex justify-between items-center bg-gray-50">
-                        <h2 className="text-lg font-bold text-gray-800">Carrinho de Compras</h2>
-                        <button onClick={onClose} className="p-1 hover:bg-gray-200 rounded">
+                    {/* Header */}
+                    <div className="p-6 border-b flex justify-between items-center bg-macedo-blue text-white">
+                        <div className="flex items-center gap-3">
+                            <ShoppingBag className="w-6 h-6 text-macedo-orange" />
+                            <div>
+                                <h2 className="text-xl font-bold uppercase tracking-tight">Requisição B2B</h2>
+                                <p className="text-[10px] text-white/60 font-medium">Session ID: {sessionId?.substring(0, 8)}...</p>
+                            </div>
+                        </div>
+                        <button
+                            onClick={onClose}
+                            className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                        >
                             <X className="w-6 h-6" />
                         </button>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                    {/* Content */}
+                    <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-macedo-gray">
                         {cartItems.length === 0 ? (
-                            <p className="text-center text-gray-500 mt-10">Seu carrinho está vazio.</p>
+                            <div className="flex flex-col items-center justify-center h-full text-center text-gray-400">
+                                <ShoppingBag className="w-16 h-16 mb-4 opacity-20" />
+                                <p className="text-lg font-medium">Sua requisição está vazia</p>
+                                <p className="text-sm">Selecione produtos no catálogo para começar.</p>
+                            </div>
                         ) : (
-                            cartItems.map((item) => (
-                                <div key={item.id} className="flex justify-between items-center border-b pb-2">
-                                    <div>
-                                        <h3 className="font-medium">{item.name}</h3>
-                                        <p className="text-sm text-gray-500">
-                                            {item.quantity} x R$ {item.price.toFixed(2)}
-                                        </p>
+                            <div className="space-y-4">
+                                {cartItems.map((item) => (
+                                    <div key={item.id} className="bg-white p-4 rounded-xl shadow-sm border border-gray-100 flex gap-4 animate-in fade-in slide-in-from-right-4 duration-300">
+                                        <div className="w-16 h-16 bg-gray-50 rounded-lg flex items-center justify-center p-2">
+                                            <img
+                                                src={`https://images.unsplash.com/photo-1530124560676-1ec793444983?auto=format&fit=crop&q=80&w=100&h=100`}
+                                                alt={item.name}
+                                                className="object-contain mix-blend-multiply opacity-80"
+                                            />
+                                        </div>
+                                        <div className="flex-1">
+                                            <div className="flex justify-between items-start">
+                                                <h3 className="text-sm font-bold text-macedo-blue leading-tight mb-1">{item.name}</h3>
+                                                <button
+                                                    onClick={() => onRemoveItem(item.id)}
+                                                    className="p-1 text-gray-400 hover:text-macedo-orange transition-colors"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                            <div className="flex justify-between items-end">
+                                                <div className="text-xs text-gray-500 font-medium">
+                                                    SKU: {item.id} <br />
+                                                    {item.quantity} x R$ {item.price.toFixed(2)}
+                                                </div>
+                                                <div className="text-sm font-black text-macedo-blue">
+                                                    R$ {(item.price * item.quantity).toFixed(2)}
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div className="flex items-center space-x-4">
-                                        <span className="font-bold">R$ {(item.price * item.quantity).toFixed(2)}</span>
-                                        <button
-                                            onClick={() => onRemoveItem(item.id)}
-                                            className="text-red-500 hover:text-red-700 text-sm"
-                                        >
-                                            Remover
-                                        </button>
-                                    </div>
-                                </div>
-                            ))
+                                ))}
+                            </div>
                         )}
                     </div>
 
-                    <div className="p-4 border-t bg-gray-50">
-                        <div className="flex justify-between items-center mb-4">
-                            <span className="text-lg font-bold">Total:</span>
-                            <span className="text-xl font-bold text-macedo-blue">R$ {total.toFixed(2)}</span>
+                    {/* Footer / Summary */}
+                    <div className="p-6 border-t bg-white shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+                        <div className="flex justify-between items-center mb-6">
+                            <span className="text-gray-500 font-bold uppercase text-xs tracking-wider">Subtotal Estimado</span>
+                            <span className="text-3xl font-black text-macedo-blue">R$ {total.toFixed(2)}</span>
                         </div>
 
                         <button
                             onClick={handleCheckout}
                             disabled={cartItems.length === 0}
-                            className="w-full bg-macedo-blue hover:bg-blue-900 text-white font-bold py-3 px-4 rounded flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-macedo-orange hover:bg-orange-600 disabled:bg-gray-200 text-white font-black py-4 px-6 rounded-xl flex items-center justify-center gap-3 transition-all active:scale-95 shadow-lg shadow-orange-500/20 uppercase tracking-wide group"
                         >
-                            <Send className="w-5 h-5" />
-                            <span>Enviar Pedido para o Coupa</span>
+                            <Send className="w-5 h-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+                            <span>Finalizar e Transferir para o Coupa</span>
                         </button>
+
+                        <p className="mt-4 text-[10px] text-gray-400 text-center uppercase font-bold tracking-widest">
+                            Sincronização Segura via PunchOut L1
+                        </p>
                     </div>
                 </div>
             </div>

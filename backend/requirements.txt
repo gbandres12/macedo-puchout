@@ -4,3 +4,5 @@ lxml
 requests
 python-dotenv
 flask-cors
+pandas
+supabase

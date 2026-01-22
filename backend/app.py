@@ -4,6 +4,8 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from cxml_handler import CXMLHandler
 from shop9_service import start_scheduler, get_cached_products
+from sync_service import process_macedo_csv, supabase, Client
+import tempfile
 
 # Carregar variáveis de ambiente
 load_dotenv()
@@ -101,6 +103,49 @@ def punchout_checkout():
     """
     
     return Response(html_response, mimetype='text/html')
+
+# --- ENDPOINTS ADMIN ---
+
+@app.route('/api/admin/upload-csv', methods=['POST'])
+def admin_upload_csv():
+    """Recebe um arquivo CSV e processa via sync_service."""
+    if 'file' not in request.files:
+        return jsonify({"error": "Nenhum arquivo enviado"}), 400
+    
+    file = request.files['file']
+    if file.filename == '':
+        return jsonify({"error": "Nome de arquivo vazio"}), 400
+
+    try:
+        # Salvar temporariamente para processar
+        with tempfile.NamedTemporaryFile(delete=False, suffix='.csv') as tmp:
+            file.save(tmp.name)
+            tmp_path = tmp.name
+
+        count = process_macedo_csv(tmp_path)
+        os.remove(tmp_path)
+        
+        return jsonify({"message": f"Sucesso! {count} itens processados.", "count": count})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/admin/products', methods=['GET'])
+def admin_list_products():
+    """Busca produtos diretamente do Supabase."""
+    try:
+        response = supabase.table("produtos_macedo").select("*").execute()
+        return jsonify(response.data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/api/admin/logs', methods=['GET'])
+def admin_list_logs():
+    """Busca logs de sincronização do Supabase."""
+    try:
+        response = supabase.table("sync_logs").select("*").order("created_at", desc=True).limit(20).execute()
+        return jsonify(response.data)
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(port=5000, debug=True)
