@@ -7,13 +7,20 @@ export default {
   theme: {
     extend: {
       colors: {
-        'industrial-gray': '#2d3748',
-        'coupa-blue': '#0072ce',
-        'macedo-blue': '#001529', // Dark navy from logo
+        'macedo': {
+          'blue': '#001529',
+          'slate': '#475569',
+          'gray': '#F8FAFC',
+          'orange': '#F97316',
+          'emerald': '#10B981',
+        },
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },
+      boxShadow: {
+        'premium': '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+      }
     },
   },
   plugins: [],
