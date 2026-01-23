@@ -1,5 +1,6 @@
 import React from 'react';
-import { ShoppingCart, Search, Menu, User } from 'lucide-react';
+import { ShoppingCart, Search, Menu, User, Settings } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Header = ({ cartCount, onOpenCart, searchTerm, onSearchChange, mode }) => {
     return (
@@ -55,6 +56,10 @@ const Header = ({ cartCount, onOpenCart, searchTerm, onSearchChange, mode }) => 
 
                     {/* Actions */}
                     <div className="hidden md:flex items-center gap-6">
+                        <Link to="/admin" className="flex items-center gap-2 text-sm font-medium text-white/80 cursor-pointer hover:text-white transition-colors border-r border-white/20 pr-6 mr-0">
+                            <Settings className="w-5 h-5 text-macedo-orange" />
+                            <span>Painel Admin</span>
+                        </Link>
                         <div className="flex items-center gap-2 text-sm font-medium text-white/80 cursor-pointer hover:text-white transition-colors">
                             <User className="w-5 h-5" />
                             <span>Minha Conta</span>
