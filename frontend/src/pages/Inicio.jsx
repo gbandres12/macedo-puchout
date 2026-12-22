@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLoja } from '../Loja';
 import { contar } from '../lib';
 import { EMPRESA, MARCAS, linkWhatsApp } from '../data/empresa';
-import Parafuso from '../components/Parafuso';
+import Abertura3D from '../components/Abertura3D';
 import VideosInstagram from '../components/VideosInstagram';
 import { Busca } from '../components/Topo';
 import { Cartao, Foto } from '../components/Produto';
@@ -31,7 +31,7 @@ const Inicio = () => {
                     <p>Fixação, ferramentas e equipamentos para a oficina, a obra e a indústria.</p>
                     <Busca id="busca-abertura" grande />
                 </div>
-                <Parafuso />
+                <Abertura3D />
             </section>
 
             <section className="faixa secao">
