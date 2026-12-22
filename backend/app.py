@@ -4,6 +4,7 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 from cxml_handler import CXMLHandler
 from shop9_service import start_scheduler, get_cached_products
+import sql_sync
 from sync_service import process_macedo_csv, supabase, Client
 import tempfile
 
@@ -50,28 +51,42 @@ def punchout_setup():
     response_xml = cxml_handler.build_setup_response(session_id)
     return Response(response_xml, mimetype='text/xml')
 
+def fetch_active_products(page_size=1000):
+    """Busca todos os ativos; o Supabase devolve no máximo 1000 linhas por consulta."""
+    rows = []
+    while True:
+        page = (supabase.table("produtos_macedo").select("*").eq("active", True)
+                .order("item_id").range(len(rows), len(rows) + page_size - 1).execute().data)
+        rows.extend(page)
+        if len(page) < page_size:
+            return rows
+
 @app.route('/api/products', methods=['GET'])
 def list_products():
-    """Retorna a lista de produtos. Tenta Supabase primeiro, fallback para cache."""
+    """Retorna a lista de produtos. SQL do ERP em arquivo, senão Supabase, senão cache."""
+    if sql_sync.is_configured() and os.getenv('SQL_DESTINO', 'arquivo') == 'arquivo':
+        return jsonify(get_cached_products())
+
     try:
-        # Tenta buscar do Supabase (apenas ativos)
-        response = supabase.table("produtos_macedo").select("*").eq("active", True).execute()
-        if response.data:
+        rows = fetch_active_products()
+        if rows:
             # Transformar campos para manter compatibilidade com o front antigo se necessário
             # O front espera: id, name, description, price, stock, unspsc, unit_of_measure
             # O CSV mapeia para: item_id, title, summary, price, etc.
             formatted_products = []
-            for p in response.data:
+            for p in rows:
                 formatted_products.append({
                     "id": p.get("item_id"),
                     "name": p.get("title"),
                     "description": p.get("summary"),
                     "price": p.get("price"),
-                    "stock": 999, # Supabase não tem estoque no CSV do usuário, mockamos alto
+                    "stock": p.get("stock"), # None quando a origem (CSV) não informa estoque
                     "unspsc": p.get("unspsc"),
                     "unit_of_measure": p.get("uom"),
                     "ncm": p.get("ncm"),
-                    "manufacturer": p.get("manufacturer_name"),
+                    "brand": p.get("manufacturer_name"),
+                    "category": p.get("category"),
+                    "gtin": p.get("gtin"),
                     "image_url": p.get("image_url")
                 })
             return jsonify(formatted_products)
