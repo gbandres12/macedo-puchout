@@ -21,28 +21,39 @@ def process_macedo_csv(file_path):
     # Limpeza e Mapeamento
     products_to_upsert = []
     
+    # Função auxiliar para pegar coluna ignorando case e asteriscos
+    def get_col(row, possibilities):
+        for col in row.index:
+            clean_col = str(col).lower().replace('*', '').strip()
+            if clean_col in [p.lower() for p in possibilities]:
+                return row[col]
+        return None
+
     for _, row in df.iterrows():
-        # Limpar o preço (converte "2,61" para 2.61)
-        # O usuário usa row['Preço*'], vamos garantir consistência
-        raw_price = str(row.get('Preço*', '0')).replace(',', '.')
+        # Tentar achar o preço em diversas variações
+        raw_price = str(get_col(row, ['Preço', 'Price', 'Preco']) or '0').replace(',', '.')
         try:
             clean_price = float(raw_price)
         except ValueError:
             clean_price = 0.0
 
+        item_id = str(get_col(row, ['Número de peça do fornecedor', 'SKU', 'Part Number', 'Codigo', 'item_id']) or '')
+        if not item_id or item_id == 'nan':
+            continue
+
         product = {
-            "item_id": str(row.get('Número de peça do fornecedor*', row.get('SKU', ''))),
-            "source_part_num": str(row.get('Número de peça do fornecedor*', row.get('SKU', ''))),
-            "source_part_aux_id": str(row.get('Número de peça auxiliar do fornecedor', '')),
-            "title": str(row.get('Nome*', '')),
-            "summary": str(row.get('Descrição*', '')),
+            "item_id": item_id,
+            "source_part_num": item_id,
+            "source_part_aux_id": str(get_col(row, ['Número de peça auxiliar do fornecedor', 'Aux ID']) or ''),
+            "title": str(get_col(row, ['Nome', 'Title', 'Nome do Produto']) or ''),
+            "summary": str(get_col(row, ['Descrição', 'Description', 'Resumo']) or ''),
             "price": clean_price,
-            "currency": str(row.get('Moeda*', 'BRL')),
-            "uom": str(row.get('Código de unidade de medida*', 'EA')),
-            "active": True if str(row.get('ativo*', 'Sim')).lower() == 'sim' else False,
-            "unspsc": str(row.get('Código UNSPSC', '')),
-            "manufacturer_name": str(row.get('Fabricante', '')),
-            "image_url": str(row.get('URL da imagem', '')),
+            "currency": str(get_col(row, ['Moeda', 'Currency']) or 'BRL'),
+            "uom": str(get_col(row, ['Código de unidade de medida', 'UOM', 'Unidade']) or 'EA'),
+            "active": True if str(get_col(row, ['ativo', 'Active']) or 'Sim').lower() in ['sim', 'true', 'yes', '1'] else False,
+            "unspsc": str(get_col(row, ['Código UNSPSC', 'UNSPSC']) or ''),
+            "manufacturer_name": str(get_col(row, ['Fabricante', 'Manufacturer']) or 'Macedo'),
+            "image_url": str(get_col(row, ['URL da imagem', 'Image URL']) or ''),
             "updated_at": "now()"
         }
         products_to_upsert.append(product)

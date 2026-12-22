@@ -7,7 +7,10 @@ import requests
 from datetime import datetime
 from apscheduler.schedulers.background import BackgroundScheduler
 
-PRODUCTS_CACHE_FILE = 'products_cache.json'
+import sql_sync
+
+# Caminho absoluto: o mesmo arquivo, seja qual for a pasta de onde a API é iniciada
+PRODUCTS_CACHE_FILE = sql_sync.CACHE_FILE
 SHOP9_API_URL = os.getenv('SHOP9_API_URL')
 
 def generate_mock_products():
@@ -140,7 +143,14 @@ def save_products_to_cache(products):
         json.dump(products, f, ensure_ascii=False, indent=2)
 
 def update_product_cache():
-    """Decide se busca da API ou gera mock."""
+    """Atualiza pelo SQL do ERP se configurado; senão, API ou mock."""
+    if sql_sync.is_configured():
+        try:
+            print(f"[{datetime.now()}] Sincronizado com o SQL do ERP: {sql_sync.sync()}")
+        except Exception as e:
+            print(f"Erro ao sincronizar com o SQL do ERP, mantendo produtos atuais: {e}")
+        return
+
     products = fetch_products_from_api()
     
     if products:
@@ -181,6 +191,7 @@ def verify_shop9_hmac(payload, received_signature, secret):
 
 def start_scheduler():
     scheduler = BackgroundScheduler()
-    # Roda imediatamente e depois a cada 1 hora (ajustado para ser mais frequente que 24h se for API)
-    scheduler.add_job(update_product_cache, 'interval', hours=1, next_run_time=datetime.now())
+    # Roda imediatamente e depois no intervalo configurado
+    minutes = int(os.getenv('SQL_INTERVALO_MIN') or 15) if sql_sync.is_configured() else 60
+    scheduler.add_job(update_product_cache, 'interval', minutes=minutes, next_run_time=datetime.now())
     scheduler.start()

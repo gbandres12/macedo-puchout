@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { Upload, FileText, Database, CheckCircle, AlertCircle, Edit2, Save, Trash2, History } from 'lucide-react';
+import api from '../api';
 
 const CSVUploader = ({ onUploadSuccess }) => {
     const [file, setFile] = useState(null);
@@ -20,7 +20,7 @@ const CSVUploader = ({ onUploadSuccess }) => {
         formData.append('file', file);
 
         try {
-            const response = await axios.post('http://localhost:5000/api/admin/upload-csv', formData, {
+            const response = await api.post('/api/admin/upload-csv', formData, {
                 headers: { 'Content-Type': 'multipart/form-data' }
             });
             setMessage({ type: 'success', text: response.data.message });
@@ -184,8 +184,8 @@ const Admin = () => {
         setLoading(true);
         try {
             const [prodRes, logRes] = await Promise.all([
-                axios.get('http://localhost:5000/api/admin/products'),
-                axios.get('http://localhost:5000/api/admin/logs')
+                api.get('/api/admin/products'),
+                api.get('/api/admin/logs')
             ]);
             setProducts(prodRes.data);
             setLogs(logRes.data);
