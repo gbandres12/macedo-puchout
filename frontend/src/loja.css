@@ -214,3 +214,17 @@ main.pagina:not(.faixa) { padding-bottom: 0; }
 .videos:has(iframe:only-child) .videos-trilho { flex: 0 1 420px; margin: 0; }
 .videos iframe:only-child { flex: 1 1 326px; }
 .loja .videos:has(iframe:only-child) h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
+
+/* Abertura 3D: ocupa o fundo no computador e fica abaixo do texto no celular */
+.abertura { position: relative; }
+.abertura > .faixa { position: relative; z-index: 1; }
+.cena3d { height: 340px; }
+.cena3d canvas { display: block; }
+@media (min-width: 901px) {
+  .abertura:has(.cena3d) { min-height: min(760px, calc(100vh - 76px)); padding-block: 40px; display: flex; align-items: center; }
+  .abertura:has(.cena3d) > .faixa { pointer-events: none; }
+  .abertura:has(.cena3d) .busca { pointer-events: auto; max-width: 560px; }
+  .loja .abertura:has(.cena3d) h1 { font-size: clamp(2.7rem, 6.4vw, 5.6rem); max-width: 8em; }
+  .abertura:has(.cena3d) p { max-width: 26em; }
+  .cena3d { position: absolute; inset: 0; height: auto; }
+}
