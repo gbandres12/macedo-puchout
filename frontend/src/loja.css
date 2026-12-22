@@ -208,3 +208,9 @@ main.pagina:not(.faixa) { padding-bottom: 0; }
 /* Vídeos do Instagram */
 .videos-trilho { display: flex; gap: 16px; overflow-x: auto; margin-top: 28px; scroll-snap-type: x proximity; }
 .videos-trilho iframe { flex: 0 0 min(326px, 86%); height: 640px; border: 1px solid var(--linha); border-radius: var(--raio); background: #fff; scroll-snap-align: start; }
+/* Com um vídeo só, o título fica ao lado dele */
+.videos:has(iframe:only-child) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 28px; padding-top: 0; }
+.videos:has(iframe:only-child) .titulo-linha { flex: 1 1 300px; flex-direction: column; justify-content: center; }
+.videos:has(iframe:only-child) .videos-trilho { flex: 0 1 420px; margin: 0; }
+.videos iframe:only-child { flex: 1 1 326px; }
+.loja .videos:has(iframe:only-child) h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
