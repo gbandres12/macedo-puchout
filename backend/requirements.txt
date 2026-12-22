@@ -6,3 +6,5 @@ python-dotenv
 flask-cors
 pandas
 supabase
+sqlalchemy>=2
+pymssql
